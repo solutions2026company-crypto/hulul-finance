@@ -40,6 +40,7 @@ class HululDB {
   //  - رفض الصلاحيات (Permission denied) يظهر كخطأ حقيقي ولا يُخفى
   _patchRef() {
     const realRef = this.db.ref.bind(this.db);
+    this._realRef = realRef;
     const local = this.local;
     const wait = (ms, v) => new Promise(res => setTimeout(() => res(v), ms));
     this.db.ref = (path) => {
@@ -165,4 +166,49 @@ class HululDB {
   }
 
   nextOrderNum() { return this.nextCounter('order'); }
+
+  // استرجاع نسخة احتياطية: يستبدل كل البيانات الحالية ببيانات الملف
+  async restoreAll(d) {
+    const colls = ['orders', 'expenses', 'salaries', 'contracts', 'archives'];
+    for (const c of colls) {
+      const arr = Array.isArray(d[c]) ? d[c].filter(x => x && x.id) : [];
+      this.local.setItem('hulul_' + c, JSON.stringify(arr));
+      if (this.firebaseReady) {
+        const obj = {}; arr.forEach(x => { obj[x.id] = x; });
+        await Promise.race([
+          this._realRef(c).set(arr.length ? obj : null),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('انتهت مهلة الاتصال أثناء رفع ' + c)), 30000))
+        ]);
+      }
+    }
+  }
+}
+
+// ===== واجهة الاسترجاع (مشتركة بين اللابتوب والجوال) =====
+function pickRestore() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = () => { const f = inp.files && inp.files[0]; if (f) restoreFromFile(f); };
+  inp.click();
+}
+async function restoreFromFile(file) {
+  const say = (m, d) => (typeof toast === 'function' ? toast(m, d) : alert(m));
+  let d;
+  try { d = JSON.parse(await file.text()); } catch (e) { say('⚠️ الملف غير صالح — اختر ملف النسخة الاحتياطية (hulul-backup-....json)', 4000); return; }
+  const colls = ['orders', 'expenses', 'salaries', 'contracts', 'archives'];
+  if (!d || typeof d !== 'object' || !colls.some(c => Array.isArray(d[c]))) { say('⚠️ هذا ليس ملف نسخة احتياطية لمنظومة حلول', 4000); return; }
+  const n = c => (Array.isArray(d[c]) ? d[c].length : 0);
+  const when = d.exportDate ? new Date(d.exportDate).toLocaleString('ar-LY') : 'غير معروف';
+  if (!confirm('استرجاع نسخة احتياطية بتاريخ: ' + when + '\n\nتحتوي على: ' + n('orders') + ' طلبية، ' + n('expenses') + ' مصروف، ' + n('salaries') + ' راتب، ' + n('contracts') + ' عقد مبدئي، ' + n('archives') + ' أرشيف.\n\n⚠️ ستُستبدل كل البيانات الحالية على كل الأجهزة ببيانات هذا الملف، وأي شيء أُدخل بعد تاريخه سيُفقد.\nيُنصح بأخذ نسخة احتياطية من البيانات الحالية أولاً.\n\nهل تريد المتابعة؟')) return;
+  if (!confirm('تأكيد نهائي: استبدال كل البيانات الحالية بمحتوى النسخة الاحتياطية؟')) return;
+  if (typeof db !== 'undefined' && db.firebaseReady && !navigator.onLine) { say('⚠️ لا يوجد اتصال بالإنترنت — اتصل ثم أعد المحاولة', 4000); return; }
+  say('⏳ جارٍ الاسترجاع... لا تغلق الصفحة', 8000);
+  try {
+    await db.restoreAll(d);
+    if (typeof afterRestore === 'function') await afterRestore();
+    say('✅ تم استرجاع النسخة الاحتياطية بنجاح', 4000);
+  } catch (e) {
+    console.error(e);
+    say('❌ فشل الاسترجاع: ' + (e && e.message ? e.message : e) + ' — أعد المحاولة', 6000);
+  }
 }

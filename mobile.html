@@ -659,6 +659,7 @@ html.gate .gate-ov{display:flex}
         <button class="btn btn-o btn-sm" onclick="printRep()">🖨 طباعة التقرير</button>
       </div>
       <button class="btn btn-g" onclick="backupAll()">💾 نسخة احتياطية كاملة</button>
+      <button class="btn btn-o" onclick="pickRestore()">📂 استرجاع نسخة احتياطية</button>
     </div>
 
     <!-- ARCHIVE -->
@@ -693,6 +694,7 @@ html.gate .gate-ov{display:flex}
       <button class="btn btn-p" onclick="closeMoreSheet();goTo('contracts')">📄 عقود مبدئية</button>
       <button class="btn btn-o" onclick="closeMoreSheet();goTo('archive')">🗄️ الأرشيف</button>
       <button class="btn btn-o" onclick="closeMoreSheet();backupAll()">💾 نسخة احتياطية كاملة</button>
+      <button class="btn btn-o" onclick="closeMoreSheet();pickRestore()">📂 استرجاع نسخة احتياطية</button>
       <button class="btn" style="background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff" onclick="closeMoreSheet();closeAccount()">🔒 إقفال الحساب وأرشفته</button>
     </div>
   </div>
@@ -2264,6 +2266,7 @@ function renderReports(){
 function expCSV(){if(!orders.length){toast('لا توجد طلبيات');return}dl([['رقم','العميل','الهاتف','النوع','العقد','المدفوع','المتبقي','الحالة','صافي الربح','التاريخ'].join(','),...orders.map(o=>[o.orderNum,o.name,o.phone,o.type,o.total,o.paid,o.total-o.paid,o.status,o.closed?orderProfit(o):'',o.date].map(csvc).join(','))].join('\n'),'hulul-orders-'+today()+'.csv','text/csv');toast('✅ تم التصدير')}
 function expExpCSV(){if(!expenses.length){toast('لا توجد مصروفات');return}dl([['البند','الفئة','الطلبية','المبلغ','التاريخ','ملاحظة'].join(','),...expenses.map(e=>{const o=orders.find(x=>x.id===e.orderId);return [e.name,e.cat,o?('#'+pad3(o.orderNum)+' '+o.name):'عام',e.amount,e.date,e.note].map(csvc).join(',')})].join('\n'),'hulul-expenses-'+today()+'.csv','text/csv');toast('✅ تم التصدير')}
 function expSalCSV(){if(!salaries.length){toast('لا توجد رواتب');return}dl([['الموظف','الراتب الأساسي','الخصومات','المستحق','الشهر','السنة','ملاحظة'].join(','),...salaries.map(v=>[v.name,v.amount,v.dedTotal||0,salNet(v),MA[(v.month||1)-1],v.year,v.note].map(csvc).join(','))].join('\n'),'hulul-salaries-'+today()+'.csv','text/csv');toast('✅ تم التصدير')}
+async function afterRestore(){ await loadAll(); }
 function backupAll(){dl(JSON.stringify({orders,expenses,salaries,contracts,archives,exportDate:new Date().toISOString()},null,2),'hulul-backup-'+today()+'.json','application/json');toast('💾 تم حفظ النسخة الاحتياطية')}
 function printRep(){
   const c=computeNet(null,null),w=window.open('','_blank');if(!w)return;

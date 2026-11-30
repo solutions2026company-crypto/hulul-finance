@@ -575,9 +575,9 @@ tbody tr:hover td{background:#faf8f4}
     <select id="sal-year-sel" onchange="populateSalMonths();renderSalaries()"></select>
     <div class="sep">|</div>
     <div class="month-summary">
-      <div class="ms-item"><div class="ms-lbl">رواتب الفترة</div><div class="ms-val" id="sal-period-total" style="color:#7c3aed">0 د.ل</div></div>
-      <div class="ms-item"><div class="ms-lbl">صُرف فعلياً</div><div class="ms-val" id="sal-period-paid" style="color:#15803d">0 د.ل</div></div>
-      <div class="ms-item"><div class="ms-lbl">مستحق للصرف</div><div class="ms-val" id="sal-period-due" style="color:#dc2626">0 د.ل</div></div>
+      <div class="ms-item"><div class="ms-lbl">رواتب الفترة (الأساسي)</div><div class="ms-val" id="sal-period-total" style="color:#7c3aed">0 د.ل</div></div>
+      <div class="ms-item"><div class="ms-lbl">المستحق بعد الخصم</div><div class="ms-val" id="sal-period-paid" style="color:#15803d">0 د.ل</div></div>
+      <div class="ms-item"><div class="ms-lbl">مجموع الخصومات</div><div class="ms-val" id="sal-period-due" style="color:#dc2626">0 د.ل</div></div>
       <div class="ms-item"><div class="ms-lbl">عدد الموظفين</div><div class="ms-val" id="sal-period-count" style="color:#555">0</div></div>
     </div>
   </div>
@@ -715,6 +715,7 @@ tbody tr:hover td{background:#faf8f4}
       <button class="btn" onclick="expSalCSV()">📊 تصدير الرواتب CSV</button>
       <button class="btn" onclick="printRep()">🖨 طباعة التقرير المالي</button>
       <button class="btn btn-gold" onclick="backupAll()">💾 نسخة احتياطية كاملة</button>
+      <button class="btn" style="color:#A8131B;border-color:#A8131B" onclick="pickRestore()">📂 استرجاع نسخة احتياطية</button>
     </div>
   </div>
 </div>
@@ -2172,11 +2173,11 @@ function renderSalaries(){
 
   const periodTot=filtered.reduce((s,x)=>s+salNet(x),0);
   const periodBase=filtered.reduce((s,x)=>s+x.amount,0);
-  const periodDue=periodBase-periodTot;
+  const periodDed=periodBase-periodTot;
   const employees=new Set(filtered.map(s=>s.name));
   document.getElementById('sal-period-total').textContent=fmt(periodBase);
   document.getElementById('sal-period-paid').textContent=fmt(periodTot);
-  document.getElementById('sal-period-due').textContent=fmt(periodDue);
+  document.getElementById('sal-period-due').textContent=fmt(periodDed);
   document.getElementById('sal-period-count').textContent=employees.size;
 
   const curMonthSals=salaries.filter(s=>s.month===now.getMonth()+1&&s.year===now.getFullYear());
@@ -2440,6 +2441,7 @@ function dl(content,name,type){const a=document.createElement('a');a.href=URL.cr
 function expCSV(){if(!orders.length){toast('لا توجد طلبيات');return;}dl([['رقم','العميل','الهاتف','النوع','العقد','المدفوع','المتبقي','الحالة','صافي الربح','التاريخ'].join(','),...orders.map(o=>[o.orderNum,o.name,o.phone,o.type,o.total,o.paid,o.total-o.paid,o.status,o.closed?orderProfit(o):'',o.date].map(csv).join(','))].join('\n'),'hulul-orders-'+today()+'.csv','text/csv');toast('✅ تم التصدير');}
 function expExpCSV(){if(!expenses.length){toast('لا توجد مصروفات');return;}dl([['البند','الفئة','الطلبية','المبلغ','التاريخ','ملاحظة'].join(','),...expenses.map(e=>{const o=orders.find(x=>x.id===e.orderId);return [e.name,e.cat,o?('#'+pad3(o.orderNum)+' '+o.name):'عام',e.amount,e.date,e.note].map(csv).join(',');})].join('\n'),'hulul-expenses-'+today()+'.csv','text/csv');toast('✅ تم التصدير');}
 function expSalCSV(){if(!salaries.length){toast('لا توجد رواتب');return;}dl([['الموظف','الراتب الأساسي','الخصومات','المستحق','الشهر','السنة','ملاحظة'].join(','),...salaries.map(s=>[s.name,s.amount,s.dedTotal||0,salNet(s),MONTHS_AR[(s.month||1)-1],s.year,s.note].map(csv).join(','))].join('\n'),'hulul-salaries-'+today()+'.csv','text/csv');toast('✅ تم التصدير');}
+async function afterRestore(){ await load(); }
 function backupAll(){dl(JSON.stringify({orders,expenses,salaries,contracts,archives,exportDate:new Date().toISOString()},null,2),'hulul-backup-'+today()+'.json','application/json');toast('💾 تم حفظ النسخة الاحتياطية');}
 function printRep(){
   const c=computeNet(null,null);

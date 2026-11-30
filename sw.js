@@ -1,4 +1,4 @@
-const CACHE = 'hulul-v2';
+const CACHE = 'hulul-v3';
 
 // ملفات التطبيق (نفس الأصل). كل ملف يُخزَّن على حدة حتى لا يفشل التثبيت لو غاب أحدها.
 const ASSETS = [
