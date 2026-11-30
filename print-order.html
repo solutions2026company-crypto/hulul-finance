@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>عقد حلول — طباعة</title>
+<style>
+@page { size:A4; margin:16mm 18mm; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#1a1a1a;direction:rtl;background:#fff;font-size:13px;line-height:1.5}
+
+/* PRINT ACTIONS */
+.print-actions{position:fixed;top:14px;left:14px;display:flex;gap:7px;z-index:999}
+.btn-p{background:#A8131B;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px}
+.btn-p:hover{background:#C8323A}
+.btn-c{background:#fff;color:#555;border:1px solid #ccc;padding:9px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit}
+@media print{.print-actions{display:none!important}}
+
+/* COPY DIVIDER */
+.copy-break{page-break-before:always}
+.copy-label{text-align:center;font-size:11px;font-weight:700;color:#fff;background:#1B332E;padding:5px 0;margin-bottom:14px;border-radius:5px;letter-spacing:.1em}
+.copy-label.factory{background:#3b1f6b}
+
+/* HEADER */
+.contract-header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:3px solid #A8131B;margin-bottom:18px}
+.brand-name{font-size:30px;font-weight:900;color:#A8131B;letter-spacing:-1px;line-height:1;font-family:Georgia,serif}
+.brand-sub{font-size:11px;color:#888;margin-top:2px}
+.brand-contact{font-size:10px;color:#555;margin-top:7px;line-height:1.8}
+.contract-meta{text-align:left;background:#faf8f0;border:1px solid #e0d8c0;border-radius:9px;padding:11px 14px;min-width:175px}
+.meta-row{display:flex;justify-content:space-between;gap:12px;font-size:11px;margin-bottom:4px}
+.meta-row:last-child{margin-bottom:0}
+.meta-key{color:#888}
+.meta-val{font-weight:700;color:#1a1a1a}
+.contract-num{font-size:18px;font-weight:800;color:#A8131B;text-align:center;margin-bottom:7px}
+.prelim-pill{display:block;text-align:center;font-size:10px;font-weight:800;color:#fff;background:#6b21a8;border-radius:6px;padding:3px 0;margin-bottom:7px;letter-spacing:.05em}
+
+/* SECTION TITLE */
+.sec-t{font-size:11px;font-weight:700;color:#A8131B;letter-spacing:.07em;margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.sec-t::after{content:'';flex:1;height:1px;background:#e0d8c0}
+
+/* INFO GRID */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;margin-bottom:16px;background:#faf8f0;border:1px solid #e0d8c0;border-radius:9px;padding:12px 14px}
+.ik{font-size:9px;color:#888;font-weight:600;letter-spacing:.03em;margin-bottom:1px}
+.iv{font-size:12px;font-weight:600;color:#1a1a1a}
+.full{grid-column:1/-1}
+.hl .iv{color:#A8131B;font-size:13px;font-weight:700}
+
+/* FIN TABLE */
+.fin-table{width:100%;border-collapse:collapse;margin-bottom:16px;border-radius:9px;overflow:hidden;border:1px solid #e0d8c0}
+.fin-table th{background:#1B332E;color:#fff;padding:9px 12px;text-align:right;font-size:11px;font-weight:600}
+.fin-table td{padding:9px 12px;border-bottom:1px solid #f0ebe0;font-size:12px;vertical-align:middle}
+.fin-table tr:last-child td{border-bottom:none}
+.fin-table tr:nth-child(even) td{background:#faf8f0}
+.row-total td{background:#A8131B!important;color:#fff;font-weight:700;font-size:13px}
+.row-paid td{background:#dcfce7!important;color:#15803d;font-weight:700}
+.row-rem td{background:#fff8f0!important;color:#c2410c;font-weight:700}
+.row-est td{background:#f3e8ff!important;color:#6b21a8;font-weight:700}
+
+/* STATUS */
+.status-badge{display:inline-block;padding:4px 12px;border-radius:18px;font-size:11px;font-weight:700}
+.s-paid{background:#dcfce7;color:#15803d}.s-partial{background:#dbeafe;color:#1e40af}
+.s-pending{background:#fef3c7;color:#92400e}.s-cancel{background:#fee2e2;color:#991b1b}
+
+/* NOTES */
+.notes-box{background:#fef9ee;border:1px solid #f5d78e;border-radius:9px;padding:10px 12px;margin-bottom:18px;font-size:11px;color:#555;line-height:1.7}
+
+/* SIGNATURE */
+.sig-area{margin-top:22px;page-break-inside:avoid}
+.sig-t{font-size:11px;font-weight:700;color:#A8131B;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.sig-t::after{content:'';flex:1;height:1px;background:#e0d8c0}
+.sig-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.sig-box{border:1.5px dashed #ccc;border-radius:9px;padding:12px 12px 10px;min-height:84px;display:flex;flex-direction:column;background:#fafaf8}
+.sig-box-lbl{font-size:10px;font-weight:700;color:#888;letter-spacing:.05em;margin-bottom:6px}
+.sig-line{border-bottom:1.5px solid #ccc;margin:18px 0 5px}
+.sig-name{font-size:9px;color:#aaa;text-align:center}
+.sig-clause{background:#fef9ee;border:1px solid #f5d78e;border-radius:7px;padding:9px 12px;margin-bottom:14px;font-size:10px;color:#6B0C11;line-height:1.8}
+
+
+/* FOOTER */
+.page-footer{margin-top:16px;padding-top:10px;border-top:2px solid #A8131B;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#aaa}
+.pf-brand{color:#A8131B;font-weight:700;font-size:11px}
+
+/* WATERMARK */
+.watermark{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-35deg);font-size:80px;font-weight:900;color:rgba(220,38,38,.06);pointer-events:none;z-index:0;font-family:Georgia,serif}
+
+/* ===== INVOICE-STYLE PRELIMINARY CONTRACT ===== */
+.inv-topbar{display:flex;justify-content:space-between;font-size:11px;color:#555;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid #e0d8c0}
+.inv-head{display:flex;justify-content:center;align-items:center;gap:10px;padding-bottom:10px;border-bottom:3px solid #A8131B;margin-bottom:14px}
+.inv-head .brand-name{font-size:26px}
+.inv-title{text-align:center;font-size:19px;font-weight:800;color:#1a1a1a;margin-bottom:16px}
+.inv-title span{color:#A8131B}
+
+.meta-tbl{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:12px}
+.meta-tbl td{border:1px solid #ddd6c4;padding:7px 10px}
+.meta-tbl .ml{background:#faf8f0;font-weight:700;color:#666;width:150px;text-align:center}
+.meta-tbl .mv{font-weight:600;color:#1a1a1a}
+
+.items-tbl{width:100%;border-collapse:collapse;margin-bottom:14px;border-radius:8px;overflow:hidden;border:1px solid #e0d8c0}
+.items-tbl th{background:#1B332E;color:#fff;padding:8px 10px;text-align:center;font-size:11px;font-weight:600}
+.items-tbl td{padding:7px 10px;text-align:center;border-bottom:1px solid #f0ebe0;font-size:12px}
+.items-tbl tr:nth-child(even) td{background:#faf8f0}
+.items-tbl td:nth-child(2){text-align:right;font-weight:600}
+
+.totals-tbl{width:60%;margin-right:auto;border-collapse:collapse;margin-bottom:16px;font-size:12px}
+.totals-tbl td{border:1px solid #ddd6c4;padding:7px 12px}
+.totals-tbl .tl{background:#faf8f0;font-weight:700;color:#666;width:130px;text-align:center}
+.totals-tbl .tv{font-weight:700;text-align:center}
+.totals-tbl tr.grand .tv,.totals-tbl tr.grand .tl{background:#A8131B;color:#fff;font-size:14px}
+.totals-tbl tr.paid .tv{color:#15803d}
+.totals-tbl tr.rem .tv{color:#c2410c}
+
+.notes-list{font-size:10.5px;color:#666;line-height:2;margin-bottom:16px}
+.notes-list div{padding-right:2px}
+
+.inv-footer{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:2px solid #A8131B;font-size:10px;color:#888}
+</style>
+</head>
+<body>
+
+<div class="print-actions">
+  <button class="btn-p" onclick="window.print()">🖨️ طباعة النسختين</button>
+  <button class="btn-c" onclick="window.close()">✕ إغلاق</button>
+</div>
+
+<div id="watermark" class="watermark" style="display:none">ملغي</div>
+<div id="contract"></div>
+
+<script>
+const MA=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const SHOP_PHONE='0916662866';
+const SHOP_ADDR='مصراتة — طريق النباك';
+const fmt=n=>Math.round(n||0).toLocaleString('ar-LY')+' د.ل';
+function fmtDate(d){if(!d)return'—';try{return new Date(d).toLocaleDateString('ar-LY',{year:'numeric',month:'long',day:'numeric'})}catch{return d}}
+const siMap={paid:{label:'مدفوعة بالكامل ✅',cls:'s-paid'},partial:{label:'دفعة جزئية 🔵',cls:'s-partial'},pending:{label:'لم يُدفع بعد ⏳',cls:'s-pending'},cancel:{label:'ملغية ❌',cls:'s-cancel'}};
+
+function buildCopy(o, copyType) {
+  const si = siMap[o.status] || {label:o.status,cls:''};
+  const remaining = (o.total||0)-(o.paid||0);
+  const printDate = new Date().toLocaleDateString('ar-LY',{year:'numeric',month:'long',day:'numeric'});
+  const isClient = copyType === 'client';
+
+  return `
+  <div class="copy-label ${isClient?'':'factory'}">${isClient?'📋 نسخة العميل':'🏭 نسخة المصنع'}</div>
+
+  <div class="contract-header">
+    <div>
+      <div class="brand-name">حلول</div>
+      <div class="brand-sub">للمطابخ والديكور</div>
+      <div class="brand-contact">📞 ${SHOP_PHONE}<br>📍 ${SHOP_ADDR}</div>
+    </div>
+    <div class="contract-meta">
+      ${o.isPreliminary?`<div class="prelim-pill">📄 عقد مبدئي — غير ملزم مالياً</div>`:''}
+      <div class="contract-num">#${o.isPreliminary?(o.contractNum||''):String(o.orderNum||'').padStart(3,'0')}</div>
+      <div class="meta-row"><span class="meta-key">تاريخ الإصدار</span><span class="meta-val">${printDate}</span></div>
+      <div class="meta-row"><span class="meta-key">تاريخ التسليم</span><span class="meta-val">${fmtDate(o.date)}</span></div>
+      ${(o.isPreliminary||!isClient)?'':`<div class="meta-row"><span class="meta-key">طريقة الدفع</span><span class="meta-val">${o.pay||'—'}</span></div>`}
+      <div style="text-align:center;margin-top:7px">${o.isPreliminary?'<span class="status-badge s-partial">قيد التأكيد ⏳</span>':(isClient?`<span class="status-badge ${si.cls}">${si.label}</span>`:'')}</div>
+    </div>
+  </div>
+
+  <div class="sec-t">👤 بيانات العميل</div>
+  <div class="info-grid">
+    <div class="hl"><div class="ik">اسم العميل</div><div class="iv">${o.name||'—'}</div></div>
+    <div><div class="ik">رقم الهاتف</div><div class="iv">${o.phone||'—'}</div></div>
+    <div class="full"><div class="ik">العنوان</div><div class="iv">${o.addr||'—'}</div></div>
+  </div>
+
+  ${(o.kitchens && o.kitchens.length>1) ? `
+  <div class="sec-t">🔧 تفاصيل الطلبية — ${o.kitchens.length} مطابخ</div>
+  ${o.kitchens.map((k,i)=>`
+  <div style="font-size:11px;font-weight:700;color:#A8131B;margin:${i===0?'0':'8px'} 0 5px">مطبخ ${i+1}</div>
+  <div class="info-grid" style="margin-bottom:${i===o.kitchens.length-1?'16px':'8px'}">
+    <div><div class="ik">نوع المنتج</div><div class="iv">${k.type||'—'}</div></div>
+    <div><div class="ik">نوع الواجهة</div><div class="iv">${k.facade||'—'}</div></div>
+    <div><div class="ik">نوع الهيكل</div><div class="iv">${k.frame||'—'}</div></div>
+    <div><div class="ik">ارتفاع الدواليب</div><div class="iv">${k.height||'—'}</div></div>
+    ${k.acc?`<div class="full"><div class="ik">الاكسسوارات</div><div class="iv">${k.acc}</div></div>`:''}
+  </div>`).join('')}
+  ` : `
+  <div class="sec-t">🔧 تفاصيل الطلبية</div>
+  <div class="info-grid">
+    <div><div class="ik">نوع المنتج</div><div class="iv">${o.type||'—'}</div></div>
+    <div><div class="ik">نوع الواجهة</div><div class="iv">${o.facade||'—'}</div></div>
+    <div><div class="ik">نوع الهيكل</div><div class="iv">${o.frame||'—'}</div></div>
+    <div><div class="ik">ارتفاع الدواليب</div><div class="iv">${o.height||'—'}</div></div>
+    ${o.acc?`<div class="full"><div class="ik">الاكسسوارات</div><div class="iv">${o.acc}</div></div>`:''}
+  </div>
+  `}
+
+  ${isClient ? `
+  <div class="sec-t">💰 ${o.isPreliminary?'القيمة التقديرية':'التفاصيل المالية'}</div>
+  ${o.isPreliminary ? `
+  <table class="fin-table">
+    <thead><tr><th style="width:50%">البند</th><th style="width:25%;text-align:center">المبلغ</th><th>ملاحظة</th></tr></thead>
+    <tbody>
+      <tr class="row-est"><td><strong>القيمة التقديرية للطلبية</strong></td><td style="text-align:center;font-size:14px"><strong>${o.total?fmt(o.total):'غير محددة بعد'}</strong></td><td style="font-size:10px;color:#6b21a8">تقديرية — غير نهائية</td></tr>
+    </tbody>
+  </table>
+  ` : `
+  <table class="fin-table">
+    <thead><tr><th style="width:50%">البند</th><th style="width:25%;text-align:center">المبلغ</th><th>ملاحظة</th></tr></thead>
+    <tbody>
+      <tr class="row-total"><td><strong>قيمة العقد</strong></td><td style="text-align:center;font-size:14px"><strong>${fmt(o.total)}</strong></td><td></td></tr>
+      <tr class="row-paid"><td>المبلغ المدفوع</td><td style="text-align:center">${fmt(o.paid)}</td><td style="font-size:10px;color:#15803d">تم الاستلام ✓</td></tr>
+      <tr class="row-rem"><td>المبلغ المتبقي</td><td style="text-align:center">${fmt(remaining)}</td><td style="font-size:10px;color:#c2410c">${remaining>0?'يُسدَّد عند التسليم':'مسدَّد بالكامل ✓'}</td></tr>
+    </tbody>
+  </table>
+  `}
+  ` : ''}
+
+  ${o.notes ? `
+  <div class="sec-t">📝 ملاحظات</div>
+  <div class="notes-box">${o.notes}</div>
+  ` : ''}
+
+  <!-- SIGNATURE -->
+  <div class="sig-area">
+    <div class="sig-t">✍️ ${isClient?'التوقيعات والإقرار':'توقيعات المصنع'}</div>
+    <div class="sig-clause">
+      ${o.isPreliminary
+        ? (isClient
+            ? 'هذا عقد مبدئي لتوثيق الاتفاق الأولي على المواصفات المذكورة أعلاه، ولا يُعتبر التزاماً مالياً نهائياً ولا يُحتسب ضمن الحسابات. يتم تحويله إلى طلبية فعلية وتحديد قيمتها النهائية والدفعة الأولى عند التأكيد.'
+            : 'نسخة مبدئية للتوثيق الداخلي فقط، لا تُعتمد للتصنيع إلا بعد تحويلها إلى طلبية فعلية مؤكدة.')
+        : (isClient
+            ? 'أقرّ الطرف الثاني باستلام نسخة من هذا العقد والاطلاع على جميع بنوده والموافقة عليها. وتلتزم شركة حلول بتنفيذ الطلبية وفق المواصفات المذكورة في تاريخ التسليم المحدد.'
+            : 'تُسلَّم هذه النسخة للمصنع للبدء في التصنيع وفق المواصفات المذكورة أعلاه، مع الالتزام بتاريخ التسليم المحدد.')
+      }
+    </div>
+    <div class="sig-grid">
+      <div class="sig-box">
+        <div class="sig-box-lbl">${isClient?'العميل / الطرف الثاني':'مدير المصنع'}</div>
+        ${isClient?`<div style="font-size:12px;font-weight:600">${o.name||'—'}</div>${o.phone?`<div style="font-size:10px;color:#888">${o.phone}</div>`:''}`:''}
+        <div style="flex:1"></div>
+        <div class="sig-line"></div><div class="sig-name">${isClient?'التوقيع':'الاسم والتوقيع'}</div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-box-lbl">${isClient?'المندوب / منفذ الطلب':'تاريخ بدء التصنيع'}</div>
+        <div style="flex:1"></div>
+        <div class="sig-line"></div><div class="sig-name">${isClient?'الاسم والتوقيع':'التاريخ والتوقيع'}</div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-box-lbl">${isClient?'مدير حلول':'تاريخ انتهاء التصنيع'}</div>
+        <div style="flex:1"></div>
+        <div class="sig-line"></div><div class="sig-name">${isClient?'التوقيع والختم':'التاريخ والتوقيع'}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div class="pf-brand">حلول للمطابخ والديكور</div>
+    <div>${o.isPreliminary?'عقد مبدئي #'+(o.contractNum||''):'عقد #'+String(o.orderNum||'').padStart(3,'0')} — ${isClient?'نسخة العميل':'نسخة المصنع'}</div>
+    <div>طُبع: ${printDate}</div>
+  </div>`;
+}
+
+function buildPreliminaryInvoice(o){
+  const printDate = new Date().toLocaleDateString('ar-LY',{year:'numeric',month:'long',day:'numeric'});
+  const items = (o.items && o.items.length) ? o.items : [{
+    name: [o.type,o.facade].filter(Boolean).join(' - ') || 'تفاصيل الطلبية',
+    qty: 1, price: o.total||0, disc: 0
+  }];
+  const rows = items.map((it,i)=>{
+    const rowTotal = Math.max((it.qty||0)*(it.price||0)-(it.disc||0),0);
+    return `<tr>
+      <td>${i+1}</td>
+      <td>${it.name||'—'}</td>
+      <td>${(it.qty||0).toLocaleString('ar-LY')}</td>
+      <td>${fmt(it.price)}</td>
+      <td>${fmt(it.disc||0)}</td>
+      <td>${fmt(rowTotal)}</td>
+    </tr>`;
+  }).join('');
+
+  const subtotal = items.reduce((s,it)=>s+(it.qty||0)*(it.price||0),0);
+  const totalDisc = items.reduce((s,it)=>s+(it.disc||0),0);
+  const grandTotal = Math.max(subtotal-totalDisc,0);
+  const paid = o.paid||0;
+  const remaining = Math.max(grandTotal-paid,0);
+
+  return `
+  <div class="inv-topbar">
+    <span>📍 العنوان: ${SHOP_ADDR}</span>
+    <span>📞 الهاتف: ${SHOP_PHONE}</span>
+  </div>
+
+  <div class="inv-head">
+    <div class="brand-name">حلول</div>
+  </div>
+  <div style="text-align:center;font-size:10px;color:#888;margin-top:-10px;margin-bottom:14px">للمطابخ والديكور</div>
+
+  <div class="inv-title">📄 عقد <span>مبدئي</span> — غير مُحتسب مالياً</div>
+
+  <table class="meta-tbl">
+    <tr><td class="mv">${SHOP_ADDR}</td><td class="ml">الفرع</td></tr>
+    <tr><td class="mv">PRE-${o.contractNum||''}</td><td class="ml">رقم العقد</td></tr>
+    <tr><td class="mv">${printDate}</td><td class="ml">تاريخ العقد</td></tr>
+    <tr><td class="mv">${o.name||'—'}</td><td class="ml">اسم الزبون</td></tr>
+    <tr><td class="mv">${o.phone||'—'}</td><td class="ml">هاتف الزبون</td></tr>
+    ${o.date?`<tr><td class="mv">${fmtDate(o.date)}</td><td class="ml">تاريخ التسليم المتوقع</td></tr>`:''}
+    <tr><td class="mv">${o.notes||'عقد مبدئي لتوثيق الاتفاق الأولي بنفس التفاصيل'}</td><td class="ml">ملاحظات</td></tr>
+  </table>
+
+  <table class="items-tbl">
+    <thead><tr><th>رقم</th><th>اسم المنتج</th><th>الكمية</th><th>سعر الوحدة</th><th>التخفيض</th><th>الاجمالي</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+
+  <table class="totals-tbl">
+    <tr><td class="tv">${fmt(totalDisc)}</td><td class="tl">التخفيض</td></tr>
+    <tr class="grand"><td class="tv">${fmt(grandTotal)}</td><td class="tl">الاجمالي</td></tr>
+    <tr class="paid"><td class="tv">${fmt(paid)}</td><td class="tl">المدفوع</td></tr>
+    <tr class="rem"><td class="tv">${fmt(remaining)}</td><td class="tl">المتبقي</td></tr>
+  </table>
+
+  <div class="notes-list">
+    <div>1. هذا عقد مبدئي لتوثيق الاتفاق الأولي على المواصفات والأسعار، ولا يُعتبر التزاماً مالياً نهائياً ولا يُحتسب ضمن الحسابات.</div>
+    <div>2. تُحدَّد قيمة العقد النهائية والدفعة الأولى عند تحويله إلى طلبية فعلية مؤكدة.</div>
+    <div>3. الأسعار الواردة أعلاه تقديرية وقابلة للتعديل حتى تأكيد الطلبية رسمياً.</div>
+    <div>4. على الزبون مراجعة جميع التفاصيل والتأكد من مطابقتها قبل تحويل العقد إلى طلبية نهائية.</div>
+  </div>
+
+  <div class="inv-footer">
+    <div><strong style="color:#A8131B">حلول للمطابخ والديكور</strong></div>
+    <div>عقد مبدئي #${o.contractNum||''}</div>
+    <div>${o.agent?`أُضيف بواسطة: ${o.agent}`:''} — طُبع: ${printDate}</div>
+  </div>`;
+}
+
+function render(){
+  const raw=localStorage.getItem('hulul_print_order');
+  if(!raw){document.getElementById('contract').innerHTML='<div style="text-align:center;padding:3rem;color:#999">لم يُعثر على بيانات<br><a href="javascript:history.back()">← رجوع</a></div>';return}
+  const o=JSON.parse(raw);
+  if(o.isPreliminary){
+    document.getElementById('contract').innerHTML = buildPreliminaryInvoice(o);
+    document.title = `عقد حلول مبدئي #${o.contractNum||''}`;
+    return;
+  }
+  if(o.status==='cancel')document.getElementById('watermark').style.display='block';
+  document.getElementById('contract').innerHTML=
+    buildCopy(o,'client') +
+    `<div class="copy-break"></div>` +
+    buildCopy(o,'factory');
+  document.title=`عقد حلول #${String(o.orderNum||'').padStart(3,'0')}`;
+}
+render();
+</script>
+</body>
+</html>
