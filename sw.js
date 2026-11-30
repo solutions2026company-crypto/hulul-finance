@@ -1,4 +1,4 @@
-const CACHE = 'hulul-v1';
+const CACHE = 'hulul-v2';
 
 // ملفات التطبيق (نفس الأصل). كل ملف يُخزَّن على حدة حتى لا يفشل التثبيت لو غاب أحدها.
 const ASSETS = [
@@ -9,7 +9,9 @@ const ASSETS = [
   './firebase-config.js',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './logo.png',
+  './logo-mark.png'
 ];
 
 // مكتبات Firebase (طرف ثالث) — تُخزَّن ليعمل التطبيق بدون إنترنت

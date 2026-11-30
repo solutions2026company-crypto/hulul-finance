@@ -23,6 +23,7 @@ body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#1a1a1a;direction:rtl;
 /* HEADER */
 .contract-header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:3px solid #A8131B;margin-bottom:18px}
 .brand-name{font-size:30px;font-weight:900;color:#A8131B;letter-spacing:-1px;line-height:1;font-family:Georgia,serif}
+.brand-logo{height:95px;width:auto;display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .brand-sub{font-size:11px;color:#888;margin-top:2px}
 .brand-contact{font-size:10px;color:#555;margin-top:7px;line-height:1.8}
 .contract-meta{text-align:left;background:#faf8f0;border:1px solid #e0d8c0;border-radius:9px;padding:11px 14px;min-width:175px}
@@ -143,8 +144,7 @@ function buildCopy(o, copyType) {
 
   <div class="contract-header">
     <div>
-      <div class="brand-name">حلول</div>
-      <div class="brand-sub">للمطابخ والديكور</div>
+      <img class="brand-logo" src="logo.png" alt="شركة حلول للمطابخ والديكور">
       <div class="brand-contact">📞 ${SHOP_PHONE}<br>📍 ${SHOP_ADDR}</div>
     </div>
     <div class="contract-meta">
@@ -283,9 +283,8 @@ function buildPreliminaryInvoice(o){
   </div>
 
   <div class="inv-head">
-    <div class="brand-name">حلول</div>
+    <img class="brand-logo" src="logo.png" alt="شركة حلول للمطابخ والديكور" style="height:105px">
   </div>
-  <div style="text-align:center;font-size:10px;color:#888;margin-top:-10px;margin-bottom:14px">للمطابخ والديكور</div>
 
   <div class="inv-title">📄 عقد <span>مبدئي</span> — غير مُحتسب مالياً</div>
 
