@@ -10,6 +10,14 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
 <link rel="shortcut icon" href="favicon.ico">
 <link rel="manifest" href="manifest.json">
+<script>
+(function(){
+ var ua=navigator.userAgent||'';
+ var phone=/android.+mobile|iphone|ipod/i.test(ua)||(/android/i.test(ua)&&!/tablet/i.test(ua)&&Math.min(screen.width,screen.height)<700);
+ if(phone&&location.search.indexOf('desktop')<0)location.replace(new URL('mobile.html'+location.hash,location.href).href);
+})();
+</script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--gold:#A8131B;--gold-l:#C8323A;--dark:#1B332E;--bg:#f4eeec;--surface:#fff;--s2:#f7f5f0;--border:#e0dbd2;--b2:#ccc5b8;--text:#1a1a1a;--t2:#555;--t3:#888;--r:10px;--rlg:14px}
@@ -1412,6 +1420,7 @@ async function _saveOrderInner(){
 function clearNew(){
   ['n-name','n-phone','n-addr','n-facade','n-frame','n-height','n-acc','n-date','n-notes','n-total','n-dep','n-rem'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   tempKitchens=[];
+  window.pendingContract=null;
   renderKitchenList();
   pvUpdate();
 }
@@ -2505,6 +2514,7 @@ renderKitchenList();
 pvUpdate();
 load();
 </script>
+<script src="sync-extra.js"></script>
 <script src="materials.js"></script><script src="quotes.js"></script><script src="trial-v3.js"></script><script src="v8-review.js"></script>
 <script src="customer-pdf.js"></script>
 <script>if(location.hash){const id=location.hash.slice(1);if(document.getElementById("pg-"+id))goTo(id);}if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(console.warn);</script></body></html>

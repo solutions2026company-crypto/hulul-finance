@@ -3,6 +3,8 @@
 const sel=document.getElementById('e-order');
 const panel=document.createElement('div');panel.className='mat-panel';sel.parentElement.after(panel);
 let busy=false;
+const money=n=>typeof fmtD==='function'?fmtD(n):fmt(n);
+const refresh=()=>{if(typeof refreshFin==='function')refreshFin();else{if(typeof renderOrders==='function')renderOrders('all');if(typeof renderHome==='function')renderHome();}};
 function draw(){
  panel.replaceChildren();const o=orders.find(x=>x.id===sel.value);
  if(!o||o.closed)return;
@@ -11,7 +13,7 @@ function draw(){
  const h=document.createElement('h3');h.textContent='مراجعة مواد أمر الورشة — التكلفة الفعلية';panel.append(h);
  const note=document.createElement('p');note.textContent='أدخل الكمية المشتراة مباشرة فقط، دون القطع المصروفة من المخزون أو المسجلة سابقاً. السعر الفعلي مطلوب.';panel.append(note);
  const rows=[];const sum=document.createElement('p');
- const recalc=()=>sum.textContent='إجمالي المراجعة: '+fmt(rows.reduce((a,r)=>a+(Number(r.q.value)||0)*(Number(r.p.value)||0),0));
+ const recalc=()=>sum.textContent='إجمالي المراجعة: '+money(rows.reduce((a,r)=>a+(Number(r.q.value)||0)*(Number(r.p.value)||0),0));
  lines.forEach((l,i)=>{
  const key=String(l.id||l.materialId||l.code||i);
  const old=(o.costs||[]).find(c=>c.workshopReviewKey===key);
@@ -31,11 +33,12 @@ function draw(){
  busy=true;b.disabled=true;
  try{const costs=(current.costs||[]).filter(c=>!c.workshopReviewKey);
  for(const r of rows){if(+r.q.value>0)costs.push({id:db.newId(),workshopReviewKey:r.key,materialId:r.l.materialId||r.l.id||r.l.code||r.key,code:r.l.code||'',name:r.l.name,unit:r.l.unit||'قطعة',qty:+r.q.value,rate:+r.p.value,cat:'مواد خام',amount:Math.round(+r.q.value*+r.p.value*1000)/1000});}
- const updated={...current,costs};await db.saveOrder(updated);upsertLocal(orders,updated);refreshFin();draw();toast('تم ترحيل التكلفة الفعلية');
+ const updated={...current,costs};await db.saveOrder(updated);upsertLocal(orders,updated);refresh();draw();toast('تم ترحيل التكلفة الفعلية');
  }catch(e){alert(e.message);}finally{busy=false;b.disabled=false;}
  };
 }
 sel.addEventListener('change',draw);document.getElementById('e-code').addEventListener('input',draw);
-const oldGo=window.goTo;window.goTo=function(...a){const r=oldGo.apply(this,a);if(a[0]==='expenses')draw();return r;};
+const oldGo=window.goTo;window.goTo=function(...a){const r=oldGo.apply(this,a);if(a[0]==='expenses'||a[0]==='exp')draw();return r;};
+if(typeof window.openAddExp==='function'){const oldAdd=window.openAddExp;window.openAddExp=function(...a){const r=oldAdd.apply(this,a);draw();return r;};}
 draw();
 })();
