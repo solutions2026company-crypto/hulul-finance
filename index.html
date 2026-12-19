@@ -264,6 +264,7 @@ tbody tr:hover td{background:#faf8f4}
     <button class="tab" onclick="goTo('profit',this)">💎 صافي الربح</button>
     <button class="tab" onclick="goTo('reports',this)">📊 التقارير</button>
 <button class="tab" onclick="openMaterials()">📦 دليل المواد والأسعار</button>
+<button class="tab" onclick="openQuotes()">🧮 عروض الأسعار</button>
     <button class="tab" onclick="goTo('archive',this)">🗄️ الأرشيف</button>
   </div>
   <div class="topbar-end">
@@ -1086,7 +1087,7 @@ function goTo(id, btn) {
   document.getElementById('pg-' + id).classList.add('active');
   if (btn) btn.classList.add('active');
   else {
-    const map={dash:0,orders:1,new:2,contracts:3,expenses:4,salaries:5,profit:6,reports:7,archive:8};
+    const map={dash:0,orders:1,new:2,contracts:3,expenses:4,salaries:5,profit:6,reports:7,archive:10};
     const t=document.querySelectorAll('.tab')[map[id]]; if(t) t.classList.add('active');
   }
   if (id === 'orders')   renderOrders('all');
