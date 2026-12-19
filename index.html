@@ -4,13 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>حلول — لوحة التحكم</title>
-<script>
-(function(){
- var ua=navigator.userAgent||'';
- var phone=/android.+mobile|iphone|ipod/i.test(ua)||(/android/i.test(ua)&&!/tablet/i.test(ua)&&Math.min(screen.width,screen.height)<700);
- if(phone&&location.search.indexOf('desktop')<0)location.replace(new URL('mobile.html',location.href).href);
-})();
-</script>
+
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
@@ -261,6 +255,7 @@ tbody tr:hover td{background:#faf8f4}
     <button class="tab" onclick="goTo('salaries',this)">👷 الرواتب</button>
     <button class="tab" onclick="goTo('profit',this)">💎 صافي الربح</button>
     <button class="tab" onclick="goTo('reports',this)">📊 التقارير</button>
+<button class="tab" onclick="openMaterials()">📦 دليل المواد والأسعار</button>
     <button class="tab" onclick="goTo('archive',this)">🗄️ الأرشيف</button>
   </div>
   <div class="topbar-end">
@@ -480,10 +475,10 @@ tbody tr:hover td{background:#faf8f4}
 
         <div class="ded-box" style="background:#fff8e1;border-color:#f5d78e">
           <div class="ded-title" style="color:#92400e">🧾 بنود المنتجات (اختياري — لإظهار جدول تفصيلي في الطباعة)</div>
-          <div id="citem-list"></div>
+          <div class="mat-grid"><label>العمالة التقديرية (د.ل)<input id="c-labor" type="number" min="0" step="any" value="0" oninput="calcContractTotals()"></label><label>النقل التقديري (د.ل)<input id="c-transport" type="number" min="0" step="any" value="0" oninput="calcContractTotals()"></label></div><div id="citem-list"></div>
           <div class="form-grid" style="margin-top:6px">
             <div class="fg full"><label>اسم المنتج</label><input id="ci-name" type="text" placeholder="مثال: مطبخ MDF 730"></div>
-            <div class="fg"><label>الكمية</label><input id="ci-qty" type="number" placeholder="1" oninput="calcContractTotals()"></div>
+            <div class="fg"><label>الكمية</label><input id="ci-qty" type="number" step="any" min="0" placeholder="1" oninput="calcContractTotals()"></div>
             <div class="fg"><label>سعر الوحدة (د.ل)</label><input id="ci-price" type="number" placeholder="0" oninput="calcContractTotals()"></div>
             <div class="fg"><label>التخفيض (د.ل)</label><input id="ci-disc" type="number" placeholder="0" oninput="calcContractTotals()"></div>
           </div>
@@ -493,7 +488,8 @@ tbody tr:hover td{background:#faf8f4}
           </div>
         </div>
 
-        <div class="fg"><label>القيمة التقديرية الإجمالية (د.ل) — تُحسب تلقائياً من البنود، أو أدخلها يدوياً إن لم تُضِف بنودًا</label><input id="c-value" type="number" placeholder="اختياري — لا تُحتسب في الحسابات المالية" oninput="markManualValue()"></div>
+        <div class="fg"><label>سعر البيع قبل التخفيض (التكلفة + 50%) (د.ل) — تُحسب تلقائياً من البنود، أو أدخلها يدوياً إن لم تُضِف بنودًا</label><input id="c-value" type="number" placeholder="اختياري — لا تُحتسب في الحسابات المالية" oninput="markManualValue();showNet()"></div>
+<div class="fg" style="padding:12px;background:#edf7f2;border-radius:10px"><label for="whole">تخفيض إجمالي العقد (د.ل)</label><input type="number" id="whole" min="0" step="0.001" value="0" oninput="showNet()"><strong style="display:block;margin-top:8px;color:#126451" id="net">الصافي بعد التخفيض</strong></div>
 
         <div style="display:flex;gap:8px;margin-top:.5rem">
           <button class="btn btn-gold" onclick="saveContract()">✅ حفظ وإصدار العقد المبدئي</button>
@@ -939,6 +935,8 @@ tbody tr:hover td{background:#faf8f4}
 <div class="toast" id="toast"></div>
 
 <!-- Firebase -->
+
+
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
@@ -1098,7 +1096,7 @@ function fmt(n){return Math.round(n||0).toLocaleString('ar-LY')+' د.ل'}
 function fmtN(n){return Math.round(n||0).toLocaleString('ar-LY')}
 function today(){return new Date().toISOString().slice(0,10)}
 function toast(msg,d=2500){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),d)}
-function setSync(s){const d=document.getElementById('sync-dot'),l=document.getElementById('sync-lbl');d.className='sync-dot '+(s==='on'?'on':'off');l.textContent=s==='on'?'متصل — مزامنة فورية':'أوف لاين — محلي'}
+function setSync(s){const d=document.getElementById('sync-dot'),l=document.getElementById('sync-lbl');const fb=typeof db!=='undefined'&&db.firebaseReady,on=fb&&navigator.onLine&&s!=='off';d.className='sync-dot '+(on?'on':'off');l.textContent=!fb?'حفظ محلي — بدون مزامنة':(on?'متصل — مزامنة':'غير متصل — سيُزامن عند عودة الإنترنت')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function csv(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function pad3(n){return String(n||'').padStart(3,'0')}
@@ -1405,7 +1403,7 @@ async function _saveOrderInner(){
     // حقول الربح (للإدارة فقط)
     costs:[],profit:0,closed:false
   };
-  await db.saveOrder(order);upsertLocal(orders,order);
+  window.attachContract(order);await db.saveOrder(order);window.pendingContract=null;upsertLocal(orders,order);
   fillOrderSelect('e-order');
   toast('✅ تم حفظ الطلبية #'+pad3(orderCounter)+(kitchens.length>1?' بعدد '+kitchens.length+' مطابخ':''));
   clearNew();goTo('orders',document.querySelectorAll('.tab')[1]);
@@ -1495,10 +1493,11 @@ function addOrderCost(){
   renderOrderCosts();
 }
 function removeOrderCost(id){
-  editCosts=editCosts.filter(c=>c.id!==id);
+  if(editCosts.some(c=>c.id===id&&c.stockIssue))return alert("لا يمكن حذف صرف المخزون مباشرة"); editCosts=editCosts.filter(c=>c.id!==id);
   renderOrderCosts();
 }
 function renderOrderCosts(){
+  if(window.renderMaterialLines)window.renderMaterialLines();
   const o=orders.find(o=>o.id===editId); if(!o) return;
   const el=document.getElementById('em-cost-list');
   el.innerHTML = editCosts.length
@@ -1521,7 +1520,7 @@ function renderOrderCosts(){
   const costTotal=orderCostTotal(editCosts)+linkedTotal;
   const profit=total-costTotal;
   document.getElementById('em-profit').textContent=fmt(profit);
-  document.getElementById('em-profit-sub').textContent='العقد '+fmt(total)+' − التكاليف '+fmt(costTotal);
+  document.getElementById('em-profit-sub').textContent=(o.closed?'مقفلة — ':'غير مقفلة — الربح مؤقت — ')+'العقد '+fmt(total)+' − التكاليف '+fmt(costTotal);
   document.getElementById('em-close-btn').style.display=o.closed?'none':'inline-flex';
   document.getElementById('em-reopen-btn').style.display=o.closed?'inline-flex':'none';
 }
@@ -1529,6 +1528,7 @@ function renderOrderCosts(){
 async function closeOrderProfit(){
   const o=orders.find(o=>o.id===editId); if(!o) return;
   const linked=orderLinkedExp(o);
+  if((o.plannedMaterials||[]).some(l=>l.qty>0)&&!editCosts.some(c=>c.materialId)&&!linked.some(e=>e.cat==='مواد خام')){alert('سجل تكلفة المواد الفعلية قبل الإقفال');return;}
   if(!editCosts.length && !linked.length && !confirm('لم تُدخل أي تكاليف أو مصروفات مرتبطة، سيكون الربح = قيمة العقد كاملة. متابعة؟')) return;
   const total=parseFloat(document.getElementById('em-total').value)||o.total;
   const newPay=parseFloat(document.getElementById('em-new-pay').value)||0;
@@ -1570,7 +1570,7 @@ async function saveEdit(silent){
   }
 
   o.remaining = Math.max(o.total - o.paid, 0);
-  o.status = document.getElementById('em-status').value;
+  o.status = document.getElementById('em-status').value==='cancel' ? 'cancel' : (o.paid>=o.total?'paid':o.paid>0?'partial':'pending');
   o.notes = document.getElementById('em-note').value;
 
   o.costs=[...editCosts];
@@ -1592,13 +1592,13 @@ let contractCounter=parseInt(localStorage.getItem('hulul_contract_counter')||'0'
 
 function addContractItem(){
   const name=document.getElementById('ci-name').value.trim();
-  const qty=parseFloat(document.getElementById('ci-qty').value)||1;
+  const qty=Number(document.getElementById('ci-qty').value||1); if(!Number.isFinite(qty)||qty<=0)return toast('أدخل كمية صحيحة');
   const price=parseFloat(document.getElementById('ci-price').value)||0;
   const disc=parseFloat(document.getElementById('ci-disc').value)||0;
   if(!name){toast('⚠️ أدخل اسم المنتج');return;}
   if(editingItemIndex!==null && tempContractItems[editingItemIndex]){
     const existingId = tempContractItems[editingItemIndex].id;
-    tempContractItems[editingItemIndex] = {id:existingId,name,qty,price,disc};
+    tempContractItems[editingItemIndex] = {...tempContractItems[editingItemIndex],id:existingId,name,qty,price,disc};
     editingItemIndex = null;
     document.getElementById('ci-add-btn').textContent = '➕ إضافة البند';
     document.getElementById('ci-cancel-edit-btn').style.display = 'none';
@@ -1659,13 +1659,30 @@ function renderContractItemsList(){
 function markManualValue(){ contractValueManual = true; }
 
 function calcContractTotals(){
-  if(!tempContractItems.length) return;
+  
   const total=tempContractItems.reduce((s,i)=>s+Math.max(i.qty*i.price-i.disc,0),0);
-  document.getElementById('c-value').value = total;
-  contractValueManual = false;
+  document.getElementById('c-value').value = contractPrice(total,true);
+  contractValueManual = false;showNet();
 }
 
+function contractExtra(k){return Math.max(0,Number(document.getElementById("c-"+k).value)||0);}
+function contractPrice(cost,has){return has||contractExtra("labor")||contractExtra("transport")?Math.round((cost+contractExtra("labor")+contractExtra("transport"))*1500)/1000:Number(document.getElementById("c-value").value)||0;}
+function netQuote(){
+ const cost=tempContractItems.reduce((s,i)=>s+Math.max(i.qty*i.price-(i.disc||0),0),0);
+ const gross=contractPrice(cost,tempContractItems.length),field=document.getElementById('whole'),d=Number(field.value);
+ const valid=field.validity.valid&&Number.isFinite(gross)&&d>=0&&d<=gross;
+ return {gross,discount:d,net:valid?Math.round((gross-d)*1000)/1000:null};
+}
+function showNet(){
+ const a=netQuote(),label=document.getElementById('net');
+ label.textContent=a.net===null?'أدخل تخفيضاً بين صفر وسعر البيع':'الصافي بعد التخفيض  '+a.net.toLocaleString('en-US',{maximumFractionDigits:3})+' د.ل';
+ label.style.color=a.net===null?'#a8131b':'#126451';
+ if(tempContractItems.length||contractExtra("labor")||contractExtra("transport"))document.getElementById("c-value").value=a.gross;
+ return a.net!==null;
+}
 function clearContractForm(){
+ document.getElementById("whole").value=0;
+ document.getElementById("c-labor").value=0; document.getElementById("c-transport").value=0;
   ['c-name','c-phone','c-addr','c-facade','c-frame','c-height','c-acc','c-date','c-notes','c-value','c-agent'].forEach(id=>{
     const e=document.getElementById(id); if(e) e.value='';
   });
@@ -1674,17 +1691,18 @@ function clearContractForm(){
   tempContractItems=[];
   contractValueManual=false;
   cancelEditContractItem();
-  renderContractItemsList();
+  renderContractItemsList();showNet();
 }
 
 async function saveContract(){
+  if(!showNet())return toast("راجع تخفيض العقد");
   const name=document.getElementById('c-name').value.trim();
   if(!name){toast('⚠️ أدخل اسم العميل');return;}
   if(contractEditId){ await saveContractEditIfEditing(); return; }
   contractCounter=await db.nextCounter('contract');
   const items=[...tempContractItems];
   const itemsTotal=items.reduce((s,i)=>s+Math.max(i.qty*i.price-i.disc,0),0);
-  const total = items.length ? itemsTotal : (parseFloat(document.getElementById('c-value').value)||0);
+  const a=netQuote();if(a.net===null)return;const total=a.net;
   const contract={
     id:db.newId(),
     contractNum:String(contractCounter).padStart(3,'0'),
@@ -1699,7 +1717,7 @@ async function saveContract(){
     notes:document.getElementById('c-notes').value,
     agent:document.getElementById('c-agent').value,
     items,
-    total,
+    grossSale:a.gross,contractDiscount:a.discount,total,labor:contractExtra("labor"),transport:contractExtra("transport"),
     date:document.getElementById('c-date').value||today(),
     dateAdded:new Date().toISOString(),
     isPreliminary:true
@@ -1720,16 +1738,17 @@ function renderContracts(){
     <td style="color:var(--t3)">#${esc(c.contractNum||'')}</td>
     <td style="font-weight:600">${esc(c.name)}</td>
     <td>${esc(c.type)}</td>
-    <td>${c.total?fmt(c.total):'<span style="color:var(--t3)">—</span>'}</td>
+    <td>${c.total!=null?fmt(c.total):'<span style="color:var(--t3)">—</span>'}</td>
     <td style="color:var(--t3);font-size:12px">${esc(c.date||'')}</td>
     <td style="display:flex;gap:4px">
       <button class="btn btn-sm" onclick="openContractEdit('${c.id}')">✏️</button>
-      <button class="btn btn-sm" style="color:#6b21a8;border-color:#6b21a8" onclick="printContract('${c.id}')">🖨️ عقد مبدئي</button>
-      <button class="btn btn-sm" style="color:#A8131B;border-color:#A8131B" onclick="convertContractToOrder('${c.id}')">🔄 تحويل لطلبية</button>
+      <button class="btn btn-sm" style="color:#6b21a8;border-color:#6b21a8" onclick="printContract('${c.id}')">🖨️ عقد مبدئي</button> <button class="btn btn-sm" onclick="shareContract(\'${c.id}\')">إرسال PDF للزبون</button>
+      <button class="btn btn-sm" style="color:#A8131B;border-color:#A8131B" onclick="convertContractToOrder('${c.id}')">${orders.some(o=>o.contractId===c.id)?'تحديث مواد الطلبية من العقد':'🔄 تحويل لطلبية'}</button>
       <button class="btn btn-sm" style="color:#dc2626" onclick="delContract('${c.id}')">🗑</button>
     </td></tr>`).join('');
 }
 
+function shareContract(id){const c=contracts.find(x=>x.id===id);if(c)openCustomerPDF(c);}
 function printContract(id){
   const c=contracts.find(x=>x.id===id); if(!c)return;
   localStorage.setItem('hulul_print_order',JSON.stringify(c));
@@ -1737,6 +1756,7 @@ function printContract(id){
 }
 
 function openContractEdit(id){
+ const prior=contracts.find(x=>x.id===id); if(!prior)return; document.getElementById("c-labor").value=prior.labor||0; document.getElementById("c-transport").value=prior.transport||0;
   contractEditId=id;
   const c=contracts.find(x=>x.id===id); if(!c)return;
   document.getElementById('c-name').value=c.name;
@@ -1749,15 +1769,17 @@ function openContractEdit(id){
   document.getElementById('c-acc').value=c.acc||'';
   document.getElementById('c-date').value=c.date||'';
   document.getElementById('c-agent').value=c.agent||'';
-  document.getElementById('c-value').value=c.total||'';
+  document.getElementById('whole').value=c.contractDiscount||0;
+  document.getElementById('c-value').value=c.grossSale??c.total??0;
   document.getElementById('c-notes').value=c.notes||'';
   tempContractItems = c.items ? c.items.map(i=>({...i,id:i.id||Date.now()+Math.random()})) : [];
   cancelEditContractItem();
-  renderContractItemsList();
+  renderContractItemsList();showNet();
   toast('✏️ عدّل البيانات أو بنود المنتجات ثم اضغط "حفظ" — سيتم تحديث نفس العقد #'+c.contractNum);
 }
 
 async function saveContractEditIfEditing(){
+  if(!showNet())return false;
   if(!contractEditId) return false;
   const c=contracts.find(x=>x.id===contractEditId); if(!c) return false;
   c.name=document.getElementById('c-name').value.trim()||c.name;
@@ -1772,7 +1794,7 @@ async function saveContractEditIfEditing(){
   c.agent=document.getElementById('c-agent').value;
   c.items=[...tempContractItems];
   const itemsTotal=c.items.reduce((s,i)=>s+Math.max(i.qty*i.price-i.disc,0),0);
-  c.total = c.items.length ? itemsTotal : (parseFloat(document.getElementById('c-value').value)||0);
+  const a=netQuote(); c.total=a.net;c.grossSale=a.gross;c.contractDiscount=a.discount; c.labor=contractExtra("labor"); c.transport=contractExtra("transport");
   c.notes=document.getElementById('c-notes').value;
   await db.saveContract(c);
   contractEditId=null;
@@ -1791,8 +1813,16 @@ async function delContract(id){
   toast('🗑 تم حذف العقد المبدئي');
 }
 
-function convertContractToOrder(id){
+async function convertContractToOrder(id){
   const c=contracts.find(x=>x.id===id); if(!c)return;
+  const existing=orders.find(o=>o.contractId===c.id);
+  if(existing){
+    if(existing.closed)return toast('أعد فتح الطلبية أولاً');
+    if(!confirm('تحديث مواد الطلبية وأمر الورشة من العقد؟ ستبقى الدفعات والمصروفات وقيمة البيع محفوظة.'))return;
+    const updated={...existing}; window.pendingContract=c;
+    try{window.attachContract(updated); updated.workshopMaterials=updated.plannedMaterials.map(l=>({...l})); await db.saveOrder(updated);upsertLocal(orders,updated);refreshFin();renderContracts();toast('تم تحديث مواد نفس الطلبية');}
+    catch(e){alert(e.message);}finally{window.pendingContract=null;}return;
+  } window.pendingContract=c;
   goTo('new',document.querySelectorAll('.tab')[2]);
   document.getElementById('n-name').value=c.name;
   document.getElementById('n-phone').value=c.phone||'';
@@ -1804,7 +1834,7 @@ function convertContractToOrder(id){
   document.getElementById('n-acc').value=c.acc||'';
   document.getElementById('n-date').value=c.date||'';
   document.getElementById('n-notes').value=(c.notes?c.notes+' — ':'')+'مُحوَّل من العقد المبدئي #'+c.contractNum;
-  if(c.total) document.getElementById('n-total').value=c.total;
+  if(c.total!=null) document.getElementById('n-total').value=c.total;
   nCalc(); pvUpdate();
   toast('📋 تم نقل بيانات العميل — أدخل قيمة العقد النهائية والدفعة الأولى ثم احفظ');
 }
@@ -2442,7 +2472,7 @@ function expCSV(){if(!orders.length){toast('لا توجد طلبيات');return;
 function expExpCSV(){if(!expenses.length){toast('لا توجد مصروفات');return;}dl([['البند','الفئة','الطلبية','المبلغ','التاريخ','ملاحظة'].join(','),...expenses.map(e=>{const o=orders.find(x=>x.id===e.orderId);return [e.name,e.cat,o?('#'+pad3(o.orderNum)+' '+o.name):'عام',e.amount,e.date,e.note].map(csv).join(',');})].join('\n'),'hulul-expenses-'+today()+'.csv','text/csv');toast('✅ تم التصدير');}
 function expSalCSV(){if(!salaries.length){toast('لا توجد رواتب');return;}dl([['الموظف','الراتب الأساسي','الخصومات','المستحق','الشهر','السنة','ملاحظة'].join(','),...salaries.map(s=>[s.name,s.amount,s.dedTotal||0,salNet(s),MONTHS_AR[(s.month||1)-1],s.year,s.note].map(csv).join(','))].join('\n'),'hulul-salaries-'+today()+'.csv','text/csv');toast('✅ تم التصدير');}
 async function afterRestore(){ await load(); }
-function backupAll(){dl(JSON.stringify({orders,expenses,salaries,contracts,archives,exportDate:new Date().toISOString()},null,2),'hulul-backup-'+today()+'.json','application/json');toast('💾 تم حفظ النسخة الاحتياطية');}
+function backupAll(){dl(JSON.stringify({orders,expenses,salaries,contracts,archives,materials:db._loc('materials'),exportDate:new Date().toISOString()},null,2),'hulul-backup-'+today()+'.json','application/json');toast('💾 تم حفظ النسخة الاحتياطية');}
 function printRep(){
   const c=computeNet(null,null);
   const w=window.open('','_blank');
@@ -2456,7 +2486,8 @@ function printRep(){
       <tr><td>مصروفات عامة</td><td>${fmt(c.gen)}</td></tr>
       <tr><td>رواتب الموظفين (مستحقة)</td><td>${fmt(c.sal)}</td></tr>
       <tr style="background:#f0f0f0"><td><strong>صافي الربح</strong></td><td><strong>${fmt(c.net)}</strong></td></tr>
-    </table></body></html>`);
+    </table>
+</body></html>`);
   w.print();
 }
 function copyMobileLink(){const url=mobileUrl();navigator.clipboard.writeText(url).then(()=>toast('✅ تم نسخ رابط الجوال'));}
@@ -2474,5 +2505,6 @@ renderKitchenList();
 pvUpdate();
 load();
 </script>
-</body>
-</html>
+<script src="materials.js"></script><script src="quotes.js"></script><script src="trial-v3.js"></script><script src="v8-review.js"></script>
+<script src="customer-pdf.js"></script>
+<script>if(location.hash){const id=location.hash.slice(1);if(document.getElementById("pg-"+id))goTo(id);}if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(console.warn);</script></body></html>

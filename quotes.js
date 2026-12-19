@@ -1,0 +1,35 @@
+(()=>{
+const $=id=>document.getElementById(id), key='hulul_quotes', read=()=>JSON.parse(localStorage.getItem(key)||'[]'), save=a=>localStorage.setItem(key,JSON.stringify(a)), money=n=>Number(n).toFixed(2)+' د.ل', round=n=>Math.round(n*100)/100;
+let q, busy=false;
+const d=document.createElement('dialog');d.dir='rtl';d.style.cssText='width:min(760px,94vw);max-height:90vh;overflow:auto;padding:16px;border-radius:12px;background:#fff;color:#222;font:16px Arial';
+d.innerHTML=`<h2>تسعير العقد المبدئي — نسخة تجريبية</h2><button id="qclose">إغلاق</button> <button id="qnew">طلب تسعير جديد</button><div id="qlist"></div><hr><div class="mat-grid"><input id="qn" placeholder="اسم الزبون"><input id="qp" placeholder="الهاتف"><input id="qa" placeholder="العنوان"><input id="qd" placeholder="وصف المطبخ والقياسات"></div><h3>المواد التقديرية</h3><div id="qlines"></div><h3>الإكسسوارات</h3><button id="qacc">إضافة إكسسوار</button><div id="qaccess"></div><div class="mat-grid">${[['labor','التصنيع والتركيب'],['transport','النقل'],['extra','مصاريف إضافية'],['markup','نسبة الربح %'],['discount','الخصم بالدينار']].map(([k,v])=>`<label>${v}<input id="q${k}" type="number" min="0" step="any"></label>`).join('')}</div><div id="qsum"></div><label>الحالة <select id="qs"><option>قيد التسعير</option><option>تم الإرسال</option><option>مقبول</option><option>مرفوض</option></select></label><div class="mat-grid"><button id="qsave">حفظ العرض</button><button id="qprint">طباعة / PDF</button><button id="qconvert">تحويل لأمر عمل</button></div>`;document.body.append(d);
+const fields=['labor','transport','extra','markup','discount'];const calc=()=>{const materials=round(q.lines.reduce((s,l)=>s+l.qty*l.rate,0)),cost=round(materials+q.labor+q.transport+q.extra),total=round(cost*(1+q.markup/100)-q.discount);return {materials,cost,total,profit:round(total-cost)}};
+function capture(){for(const [k,id] of [['name','qn'],['phone','qp'],['addr','qa'],['desc','qd'],['status','qs']])q[k]=$(id).value;for(const k of fields)q[k]=Number($('q'+k).value);}
+function summary(){capture();const c=calc();$('qsum').textContent=`المواد ${money(c.materials)} | التكلفة ${money(c.cost)} | البيع ${money(c.total)} | الربح المتوقع ${money(c.profit)}`;}
+function list(){ $('qlist').replaceChildren();for(const x of read()){const b=document.createElement('button');b.textContent=x.name+' — '+x.status;b.onclick=()=>load(x);$('qlist').append(b);}}
+function lines(){
+ for(const id of ['qlines','qaccess']) $(id).replaceChildren();
+ q.lines.forEach((l,i)=>{
+ const r=document.createElement('div');r.className='mat-panel';
+ const title=document.createElement('strong');title.textContent=l.name+' — '+l.unit;r.append(title);
+ const grid=document.createElement('div');grid.className='mat-grid';r.append(grid);
+ const total=document.createElement('span');
+ function field(k,label,type){const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement('input');input.type=type;input.value=l[k]??'';if(type==='number'){input.min=0;input.step='any';}input.disabled=!!q.orderId;input.oninput=()=>{l[k]=type==='number'?Math.max(0,Number(input.value)||0):input.value;total.textContent=money(l.qty*l.rate);summary();};wrap.append(input);grid.append(wrap);}
+ if(l.accessory)field('name','اسم الإكسسوار','text');
+ field('qty','الكمية','number');field('rate','سعر الوحدة','number');if(!l.accessory)field('color','رقم اللون','text');
+ total.textContent=money(l.qty*l.rate);r.append(total);
+ if(l.accessory&&!q.orderId){const b=document.createElement('button');b.textContent='حذف';b.onclick=()=>{q.lines.splice(i,1);lines();summary();};r.append(b);}
+ if(l.accessory){$('qaccess').append(r);}else{const group=l.group||'مواد أخرى';let section=Array.from($('qlines').children).find(x=>x.dataset.group===group);if(!section){section=document.createElement('details');section.dataset.group=group;const h=document.createElement('summary');h.textContent=group;section.append(h);$('qlines').append(section);}section.append(r);}
+ });$('qacc').disabled=!!q.orderId;
+}
+$('qacc').onclick=()=>{q.lines.push({accessory:true,name:'',unit:'قطعة',qty:1,rate:0});lines();summary();};
+function load(x){q=JSON.parse(JSON.stringify(x));for(const [k,id] of [['name','qn'],['phone','qp'],['addr','qa'],['desc','qd'],['status','qs']])$(id).value=q[k]||'';for(const k of fields)$('q'+k).value=q[k];lines();summary();}
+function fresh(){load({id:db.newId(),date:today(),name:'',phone:'',addr:'',desc:'',status:'قيد التسعير',lines:catalog().map(m=>({materialId:m.id,name:m.name,code:m.code,unit:m.unit,qty:0,rate:m.price,color:'',group:window.materialGroup(m)})),labor:0,transport:0,extra:0,markup:50,discount:0});}
+function catalog(){return db._loc('materials')}
+window.openQuotes=()=>{if(typeof closeMoreSheet==='function')closeMoreSheet();list();fresh();d.showModal()};
+fields.forEach(k=>$('q'+k).oninput=summary);$('qclose').onclick=()=>d.close();$('qnew').onclick=fresh;
+function persist(){capture();if(q.orderId)return alert('تم تحويل هذا العرض؛ لا يمكن تعديله'),false;if(q.lines.some(l=>l.qty>0&&(!l.name.trim()||l.rate<=0)))return alert('أدخل اسم وسعر كل بند مستخدم'),false;if(!q.name.trim()||fields.some(k=>!Number.isFinite(q[k])||q[k]<0)||calc().total<=0)return alert('أدخل اسم الزبون وتكاليف وسعر بيع صحيحاً'),false;const a=read().filter(x=>x.id!==q.id);a.push(q);save(a);list();return true;}
+$('qsave').onclick=()=>{if(persist())alert('تم حفظ العرض')};
+$('qprint').onclick=()=>{if(!q.orderId&&!persist())return;const w=window.open('','_blank');if(!w)return alert('اسمح بالنوافذ المنبثقة');w.document.write(`<html dir="rtl" lang="ar"><meta charset="utf-8"><title>عرض سعر</title><body style="font:18px Arial;padding:40px"><img src="${new URL('logo.png',location.href)}" width="100"><h1>شركة حلول — عرض سعر</h1><p>التاريخ: ${esc(q.date)}</p><p>الزبون: ${esc(q.name)}</p><p>الهاتف: ${esc(q.phone)}</p><p>الوصف: ${esc(q.desc)}</p><h2>السعر النهائي: ${money(calc().total)}</h2></body></html>`);w.document.close();w.onload=()=>w.print();};
+$('qconvert').onclick=async()=>{if(busy)return;if(q.orderId||orders.some(o=>o.quoteId===q.id))return alert('تم تحويل العرض سابقاً');if($('qs').value!=='مقبول')return alert('يجب قبول العرض أولاً');if(!persist())return;busy=true;try{const c=calc(),o={id:db.newId(),orderNum:await db.nextOrderNum(),quoteId:q.id,estimate:JSON.parse(JSON.stringify({...q,...c})),plannedMaterials:q.lines.filter(l=>l.qty>0).map(l=>({...l})),contractDate:q.date,name:q.name,phone:q.phone,addr:q.addr,type:'مطبخ',facade:'',frame:'',height:'',acc:'',notes:q.desc,kitchens:[{id:Date.now(),type:'مطبخ',facade:'',frame:'',height:'',acc:''}],total:c.total,paid:0,remaining:c.total,status:'pending',payments:[],costs:[],profit:0,closed:false,date:q.date,dateAdded:new Date().toISOString()};await db.saveOrder(o);upsertLocal(orders,o);q.orderId=o.id;save(read().map(x=>x.id===q.id?q:x));d.close();goTo('orders');alert('تم التحويل — سجل الدفعة والتكاليف الفعلية في الطلبية');}catch(e){alert('تعذر التحويل: '+e.message)}finally{busy=false}};
+})();

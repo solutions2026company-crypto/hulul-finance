@@ -256,7 +256,7 @@ function buildPreliminaryInvoice(o){
   const printDate = new Date().toLocaleDateString('ar-LY',{year:'numeric',month:'long',day:'numeric'});
   const items = (o.items && o.items.length) ? o.items : [{
     name: [o.type,o.facade].filter(Boolean).join(' - ') || 'تفاصيل الطلبية',
-    qty: 1, price: o.total||0, disc: 0
+    qty: 1, price: o.grossSale??o.total??0, disc: 0
   }];
   const rows = items.map((it,i)=>{
     const rowTotal = Math.max((it.qty||0)*(it.price||0)-(it.disc||0),0);
@@ -272,7 +272,7 @@ function buildPreliminaryInvoice(o){
 
   const subtotal = items.reduce((s,it)=>s+(it.qty||0)*(it.price||0),0);
   const totalDisc = items.reduce((s,it)=>s+(it.disc||0),0);
-  const grandTotal = Math.max(subtotal-totalDisc,0);
+  const grandTotal = o.total??Math.max(subtotal-totalDisc,0);
   const paid = o.paid||0;
   const remaining = Math.max(grandTotal-paid,0);
 
@@ -304,7 +304,8 @@ function buildPreliminaryInvoice(o){
   </table>
 
   <table class="totals-tbl">
-    <tr><td class="tv">${fmt(totalDisc)}</td><td class="tl">التخفيض</td></tr>
+    <tr><td class="tv">${fmt(o.grossSale??grandTotal)}</td><td class="tl">سعر البيع قبل التخفيض</td></tr>
+<tr><td class="tv">${fmt(o.contractDiscount||0)}</td><td class="tl">تخفيض إجمالي العقد</td></tr>
     <tr class="grand"><td class="tv">${fmt(grandTotal)}</td><td class="tl">الاجمالي</td></tr>
     <tr class="paid"><td class="tv">${fmt(paid)}</td><td class="tl">المدفوع</td></tr>
     <tr class="rem"><td class="tv">${fmt(remaining)}</td><td class="tl">المتبقي</td></tr>
