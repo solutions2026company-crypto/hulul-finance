@@ -32,6 +32,7 @@ body.role-staff #pg-orders th:nth-child(8),body.role-staff #orders-body td:nth-c
 body.role-staff .bnav{grid-template-columns:repeat(3,1fr)!important}
 .role-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:4px 9px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-family:inherit;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 .role-chip.admin{background:#A8131B;border-color:#A8131B}
+.role-out{background:transparent;border-color:rgba(255,255,255,.35)}.role-out:hover{background:rgba(255,255,255,.15)}
 #role-gate{position:fixed;inset:0;z-index:100000;background:linear-gradient(160deg,#1B332E,#0f1f1b);display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:'Segoe UI',Tahoma,Arial,sans-serif;overflow:auto}
 #role-gate .box{background:#fff;border-radius:20px;padding:24px 22px;width:min(380px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 #role-gate img{width:80px;height:80px;object-fit:contain;margin-bottom:4px}
@@ -65,7 +66,10 @@ document.body.classList.add('role-staff');
 
 /* ---------- header chip ---------- */
 const chip=document.createElement('button');chip.type='button';chip.className='role-chip';chip.style.display='none';
-{const host=MOBILE?document.querySelector('.hdr-acts'):document.querySelector('.topbar-end');if(host)host.prepend(chip)}
+const outBtn=document.createElement('button');outBtn.type='button';outBtn.className='role-chip role-out';outBtn.style.display='none';
+outBtn.textContent=MOBILE?'🚪':'🚪 تسجيل خروج';outBtn.title='تسجيل الخروج';outBtn.setAttribute('aria-label','تسجيل الخروج');
+{const host=MOBILE?document.querySelector('.hdr-acts'):document.querySelector('.topbar-end');if(host){host.prepend(outBtn);host.prepend(chip)}}
+outBtn.onclick=()=>logout();
 chip.onclick=()=>accountMenu();
 // زر مباشر للمستخدمين (للمدير فقط): تبويب في اللابتوب، وزر في «المزيد» على الجوال
 {const t=document.createElement('button');t.type='button';t.className=MOBILE?'btn btn-o adm':'tab adm';t.textContent='👥 المستخدمون';
@@ -89,7 +93,7 @@ function start(s){
   if(s.role!=='admin'&&firstStaff)ADMIN_ONLY_CACHE.forEach(k=>localStorage.removeItem(k));
   document.body.classList.toggle('role-staff',s.role!=='admin');
   document.body.classList.toggle('role-admin',s.role==='admin');
-  chip.style.display='';chip.classList.toggle('admin',s.role==='admin');
+  chip.style.display='';outBtn.style.display='';chip.classList.toggle('admin',s.role==='admin');
   chip.textContent=(s.role==='admin'?'👑 ':'👤 ')+(s.name||s.username);
   chip.title=(s.role==='admin'?'مدير':'موظف')+' — '+s.username;
   const g=document.getElementById('role-gate');if(g)g.remove();
@@ -206,10 +210,17 @@ function accountMenu(){
   const q=s=>d.querySelector(s);
   if(q('#am-users'))q('#am-users').onclick=()=>{d.close();usersDialog()};
   q('#am-pin').onclick=()=>{d.close();changePin()};
-  q('#am-out').onclick=async()=>{if(!confirm('تسجيل الخروج من هذا الجهاز؟'))return;localStorage.removeItem(SESSION_KEY);started=false;try{await db.auth.signOut()}catch(_){}location.reload()};
+  q('#am-out').onclick=()=>{d.close();logout()};
   q('#am-x').onclick=()=>d.close();
 }
 window.openAccountMenu=accountMenu;
+async function logout(){
+  if(!confirm('تسجيل الخروج من هذا الجهاز؟'))return;
+  localStorage.removeItem(SESSION_KEY);started=false;
+  try{await db.auth.signOut()}catch(_){}
+  location.reload();
+}
+window.hululLogout=logout;
 
 function changePin(){
   const d=dlg(`<h3>🔑 تغيير الرقم السري</h3>
