@@ -841,7 +841,7 @@ dialog .mat-grid{grid-template-columns:1fr 1fr}
         <button class="btn btn-o" style="margin-top:8px" onclick="addOrdCost()">➕ إضافة تكلفة</button>
         <div id="es-linked-box"></div>
       </div>
-      <div class="net-sal" style="background:linear-gradient(135deg,#14532d,#15803d)">
+      <div class="net-sal adm" style="background:linear-gradient(135deg,#14532d,#15803d)">
         <div><div class="net-sal-lbl">صافي ربح الطلبية</div><div style="font-size:10px;color:rgba(255,255,255,.7);margin-top:2px" id="es-profit-sub"></div></div>
         <div class="net-sal-val" id="es-profit" style="color:#fff">0 د.ل</div>
       </div>
@@ -1015,8 +1015,9 @@ dialog .mat-grid{grid-template-columns:1fr 1fr}
 
 <div class="toast" id="toast"></div>
 
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="firebase/firebase-app-compat.js"></script>
+<script src="firebase/firebase-auth-compat.js"></script>
+<script src="firebase/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 /* EXTEND HululDB */
@@ -1312,8 +1313,8 @@ function renderOrders(filter){
         <div class="oc-mi"><div class="oc-ml">المتبقي</div><div class="oc-mv" style="color:${(o.total-o.paid)>0?'var(--amber)':'var(--t3)'}">${fmt(o.total-o.paid)}</div></div>
       </div>
       ${o.closed
-        ?`<div style="margin-top:8px;font-size:12px;font-weight:700;color:${orderProfit(o)>=0?'var(--green)':'#F87171'}">💎 صافي الربح: ${fmtD(orderProfit(o))}</div>`
-        :`<div style="margin-top:8px;font-size:11px;color:var(--t3)">💎 لم تُقفل بعد — لا تدخل في صافي الربح</div>`}
+        ?`<div class="adm" style="margin-top:8px;font-size:12px;font-weight:700;color:${orderProfit(o)>=0?'var(--green)':'#F87171'}">💎 صافي الربح: ${fmtD(orderProfit(o))}</div>`
+        :`<div class="adm" style="margin-top:8px;font-size:11px;color:var(--t3)">💎 لم تُقفل بعد — لا تدخل في صافي الربح</div>`}
     </div>
     <div class="oc-act">
       <button class="ob ob-e" onclick="openOrdSheet('${o.id}')">✏️ تعديل</button>
@@ -2370,6 +2371,6 @@ function routeHash(){const h=(location.hash||'').replace('#','');if(h&&document.
 routeHash();window.addEventListener('hashchange',routeHash);
 </script>
 <script src="sync-extra.js"></script>
-<script src="materials.js"></script><script src="quotes.js"></script><script src="customer-pdf.js"></script><script src="trial-v3.js"></script><script src="v8-review.js"></script>
+<script src="materials.js"></script><script src="quotes.js"></script><script src="customer-pdf.js"></script><script src="trial-v3.js"></script><script src="v8-review.js"></script><script src="roles.js"></script>
 </body>
 </html>

@@ -18,6 +18,9 @@ class HululDB {
     this.local = window.localStorage;
     this.firebaseReady = false;
     this.db = null;
+    this.auth = null;
+    // لا تُقرأ ولا تُكتب أي بيانات على الخادم قبل تسجيل الدخول والتحقق من الصلاحية (roles.js يفتح البوابة)
+    this.authReady = new Promise(res => { this._authOk = res; });
     this._initFirebase();
   }
 
@@ -26,6 +29,7 @@ class HululDB {
       if (String(FIREBASE_CONFIG.apiKey).indexOf('PASTE') === 0) throw new Error('لم تُضبط إعدادات Firebase بعد');
       if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
       this.db = firebase.database();
+      this.auth = firebase.auth ? firebase.auth() : null;
       this._patchRef();
       this.firebaseReady = true;
       console.log('✅ Firebase متصل — حلول');
@@ -39,23 +43,43 @@ class HululDB {
   //  - الكتابة تنتظر تأكيد الخادم 3 ثوانٍ فقط (SDK يحتفظ بالكتابة ويرسلها عند عودة الاتصال)
   //  - رفض الصلاحيات (Permission denied) يظهر كخطأ حقيقي ولا يُخفى
   _patchRef() {
-    const realRef = this.db.ref.bind(this.db);
-    this._realRef = realRef;
+    const rawRef = this.db.ref.bind(this.db);
+    this._rawRef = rawRef;            // بدون انتظار تسجيل الدخول — يُستخدم فقط لقراءة صلاحية المستخدم
+    const gate = this.authReady;
     const local = this.local;
     const wait = (ms, v) => new Promise(res => setTimeout(() => res(v), ms));
+    // مرجع ينتظر تسجيل الدخول قبل أي عملية
+    const gated = (path) => {
+      const r = rawRef(path);
+      const on = r.on.bind(r), once = r.once.bind(r), set = r.set.bind(r), remove = r.remove.bind(r),
+            update = r.update.bind(r), tx = r.transaction.bind(r);
+      r.on = (ev, cb, err, ctx) => {
+        gate.then(() => on(ev, cb, err || (e => console.warn('لا توجد صلاحية أو اتصال:', path, e && e.code)), ctx));
+        return cb;
+      };
+      r.once = (ev, ...a) => gate.then(() => once(ev, ...a));
+      r.set = (v) => gate.then(() => set(v));
+      r.remove = () => gate.then(() => remove());
+      r.update = (v) => gate.then(() => update(v));
+      r.transaction = (...a) => gate.then(() => tx(...a));
+      return r;
+    };
+    this._realRef = gated;
     this.db.ref = (path) => {
-      const r = realRef(path);
+      const r = gated(path);
       if (typeof path !== 'string') return r;
-      const once = r.once.bind(r), set = r.set.bind(r), remove = r.remove.bind(r);
+      const once = r.once, set = r.set, remove = r.remove;
       const isColl = path.indexOf('/') < 0;
+      const fallback = () => {
+        let v = null;
+        try { v = JSON.parse(local.getItem('hulul_' + path) || 'null'); } catch (e) {}
+        if (Array.isArray(v) && !v.length) v = null;
+        return { val: () => v, exists: () => v != null };
+      };
       r.once = (ev, ...a) => {
         if (ev !== 'value' || !isColl) return once(ev, ...a);
-        return Promise.race([once(ev, ...a), wait(5000, null).then(() => {
-          let v = null;
-          try { v = JSON.parse(local.getItem('hulul_' + path) || 'null'); } catch (e) {}
-          if (Array.isArray(v) && !v.length) v = null;
-          return { val: () => v, exists: () => v != null };
-        })]);
+        // عند انقطاع الإنترنت أو رفض الصلاحية: النسخة المحلية
+        return Promise.race([once(ev, ...a).catch(fallback), wait(5000, null).then(fallback)]);
       };
       r.set = (v) => Promise.race([set(v), wait(3000)]);
       r.remove = () => Promise.race([remove(), wait(3000)]);
