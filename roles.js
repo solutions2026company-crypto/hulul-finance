@@ -67,6 +67,10 @@ document.body.classList.add('role-staff');
 const chip=document.createElement('button');chip.type='button';chip.className='role-chip';chip.style.display='none';
 {const host=MOBILE?document.querySelector('.hdr-acts'):document.querySelector('.topbar-end');if(host)host.prepend(chip)}
 chip.onclick=()=>accountMenu();
+// زر مباشر للمستخدمين (للمدير فقط): تبويب في اللابتوب، وزر في «المزيد» على الجوال
+{const t=document.createElement('button');t.type='button';t.className=MOBILE?'btn btn-o adm':'tab adm';t.textContent='👥 المستخدمون';
+ t.onclick=()=>{if(MOBILE&&typeof closeMoreSheet==='function')closeMoreSheet();usersDialog()};
+ const host=MOBILE?document.querySelector('#ov-more .sh-body'):document.querySelector('.topbar .tabs');if(host){MOBILE?host.prepend(t):host.append(t)}}
 
 /* ---------- block navigation for staff ---------- */
 const origGo=window.goTo;
